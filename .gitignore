@@ -1,0 +1,23 @@
+# 编译产物
+.pio/
+build/
+*.bin
+*.elf
+*.map
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 本地私密配置(如果你把真实 WiFi 密码填进了 config.h, 请不要提交)
+# firmware-spider/src/config.local.h

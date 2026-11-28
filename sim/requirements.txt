@@ -1,0 +1,4 @@
+mujoco>=3.0
+cma>=3.3
+numpy
+glfw

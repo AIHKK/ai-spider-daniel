@@ -1,0 +1,9 @@
+{
+    "type": "spider-voice",
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "spider-voice"
+        }
+    ]
+}

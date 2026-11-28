@@ -1,0 +1,96 @@
+<mujoco model="spider_quad">
+  <!-- 按 3MF 打印件实测尺寸搭的四足蜘蛛模型
+       机身 5NEW-body      75 x 66 x 10 mm
+       髋部支架 支臂       53 x 31 x 11 mm  -> 髋到膝约 39 mm
+       小腿 leg2           64.5 mm          -> 膝到脚约 58 mm
+       舵机 MG90 8 个, 整机约 0.34 kg
+       每条腿 2 自由度: 髋偏航(前后摆) + 膝俯仰(抬腿) -->
+  <compiler angle="degree" autolimits="true"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+
+  <visual>
+    <global offwidth="1280" offheight="800"/>
+    <headlight ambient="0.4 0.4 0.4" diffuse="0.5 0.5 0.5"/>
+  </visual>
+
+  <default>
+    <joint type="hinge" damping="0.01" armature="0.001"/>
+    <geom friction="1.2 0.02 0.002"/>
+    <default class="leg">
+      <geom type="capsule" size="0.006" rgba="0.78 0.80 0.84 1"/>
+    </default>
+    <default class="foot">
+      <geom type="sphere" size="0.008" rgba="0.15 0.15 0.18 1"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <geom name="floor" type="plane" size="6 6 0.05" rgba="0.22 0.25 0.30 1"/>
+    <light name="sun" pos="0 0 3" dir="0 0 -1" directional="true"/>
+
+    <body name="torso" pos="0 0 0.072">
+      <freejoint name="root"/>
+      <!-- 机身(含舵机/电池), 质量 0.16 kg -->
+      <geom name="body" type="box" size="0.0375 0.033 0.010" mass="0.16"
+            rgba="0.85 0.55 0.25 1"/>
+
+      <!-- 左前: 髋正角度=向前摆, 膝正角度=向外抬腿 -->
+      <body name="fl_hip" pos="0.028 0.028 -0.008">
+        <joint name="fl_hip_j" axis="0 0 -1" range="-40 40"/>
+        <geom class="leg" mass="0.025" fromto="0 0 0 0.008 0.038 0"/>
+        <body name="fl_knee" pos="0.008 0.038 0">
+          <joint name="fl_knee_j" axis="1 0 0" range="0 80"/>
+          <geom class="leg" mass="0.02" fromto="0 0 0 0 0 -0.058"/>
+          <geom class="foot" pos="0 0 -0.058"/>
+        </body>
+      </body>
+
+      <!-- 右前 -->
+      <body name="fr_hip" pos="0.028 -0.028 -0.008">
+        <joint name="fr_hip_j" axis="0 0 1" range="-40 40"/>
+        <geom class="leg" mass="0.025" fromto="0 0 0 0.008 -0.038 0"/>
+        <body name="fr_knee" pos="0.008 -0.038 0">
+          <joint name="fr_knee_j" axis="-1 0 0" range="0 80"/>
+          <geom class="leg" mass="0.02" fromto="0 0 0 0 0 -0.058"/>
+          <geom class="foot" pos="0 0 -0.058"/>
+        </body>
+      </body>
+
+      <!-- 左后 -->
+      <body name="rl_hip" pos="-0.028 0.028 -0.008">
+        <joint name="rl_hip_j" axis="0 0 -1" range="-40 40"/>
+        <geom class="leg" mass="0.025" fromto="0 0 0 -0.008 0.038 0"/>
+        <body name="rl_knee" pos="-0.008 0.038 0">
+          <joint name="rl_knee_j" axis="1 0 0" range="0 80"/>
+          <geom class="leg" mass="0.02" fromto="0 0 0 0 0 -0.058"/>
+          <geom class="foot" pos="0 0 -0.058"/>
+        </body>
+      </body>
+
+      <!-- 右后 -->
+      <body name="rr_hip" pos="-0.028 -0.028 -0.008">
+        <joint name="rr_hip_j" axis="0 0 1" range="-40 40"/>
+        <geom class="leg" mass="0.025" fromto="0 0 0 -0.008 -0.038 0"/>
+        <body name="rr_knee" pos="-0.008 -0.038 0">
+          <joint name="rr_knee_j" axis="-1 0 0" range="0 80"/>
+          <geom class="leg" mass="0.02" fromto="0 0 0 0 0 -0.058"/>
+          <geom class="foot" pos="0 0 -0.058"/>
+        </body>
+      </body>
+
+    </body>
+  </worldbody>
+
+  <!-- 位置舵机(MG90 近似): kp 刚度, forcerange 堵转扭矩 ±0.2 N·m
+       ctrlrange 单位是弧度 -->
+  <actuator>
+    <position name="fl_hip_m"  joint="fl_hip_j"  kp="8" kv="0.5" ctrlrange="-0.70 0.70" forcerange="-0.2 0.2"/>
+    <position name="fl_knee_m" joint="fl_knee_j" kp="8" kv="0.5" ctrlrange="0 1.40"     forcerange="-0.2 0.2"/>
+    <position name="fr_hip_m"  joint="fr_hip_j"  kp="8" kv="0.5" ctrlrange="-0.70 0.70" forcerange="-0.2 0.2"/>
+    <position name="fr_knee_m" joint="fr_knee_j" kp="8" kv="0.5" ctrlrange="0 1.40"     forcerange="-0.2 0.2"/>
+    <position name="rl_hip_m"  joint="rl_hip_j"  kp="8" kv="0.5" ctrlrange="-0.70 0.70" forcerange="-0.2 0.2"/>
+    <position name="rl_knee_m" joint="rl_knee_j" kp="8" kv="0.5" ctrlrange="0 1.40"     forcerange="-0.2 0.2"/>
+    <position name="rr_hip_m"  joint="rr_hip_j"  kp="8" kv="0.5" ctrlrange="-0.70 0.70" forcerange="-0.2 0.2"/>
+    <position name="rr_knee_m" joint="rr_knee_j" kp="8" kv="0.5" ctrlrange="0 1.40"     forcerange="-0.2 0.2"/>
+  </actuator>
+</mujoco>

@@ -1,0 +1,63 @@
+diff --git a/main/CMakeLists.txt b/main/CMakeLists.txt
+index 4b29ba8..b63b84b 100644
+--- a/main/CMakeLists.txt
++++ b/main/CMakeLists.txt
+@@ -952,6 +952,8 @@ elseif(CONFIG_BOARD_TYPE_AI_VOX3)
+     set(BUILTIN_TEXT_FONT font_noto_sans_basic_20_4)
+     set(BUILTIN_ICON_FONT font_material_symbols_20_4)
+     set(DEFAULT_EMOJI_COLLECTION noto-color-emoji_64)
++elseif(CONFIG_BOARD_TYPE_SPIDER_VOICE)
++    set(BOARD_DIR "spider-voice")
+ elseif(CONFIG_BOARD_TYPE_WK_ESP32S3_DEV)
+     set(BOARD_DIR "wk-esp32s3-dev")
+     set(BUILTIN_TEXT_FONT font_noto_sans_basic_20_4)
+@@ -1227,6 +1229,7 @@ idf_component_register(SRCS ${SOURCES}
+                         esp_app_format
+                         app_update
+                         http_parser
++                        esp_http_client
+                         spi_flash
+                         mbedtls
+                         console
+diff --git a/main/Kconfig.projbuild b/main/Kconfig.projbuild
+index ae0d435..e909502 100644
+--- a/main/Kconfig.projbuild
++++ b/main/Kconfig.projbuild
+@@ -463,6 +463,9 @@ choice BOARD_TYPE
+     config BOARD_TYPE_SEEED_XIAO_ESP32S3_RESPEAKER_XVF3800
+         bool "Seeed XIAO ESP32-S3 + ReSpeaker XVF3800 USB 4-Mic Array"
+         depends on IDF_TARGET_ESP32S3
++    config BOARD_TYPE_SPIDER_VOICE
++        bool "Spider Voice (四足蜘蛛语音板, 无屏 INMP441+MAX98357A)"
++        depends on IDF_TARGET_ESP32S3
+     config BOARD_TYPE_SPOTPEAR_ESP32_S3_1_28_BOX
+         bool "Spotpear ESP32-S3 1.28 Box"
+         depends on IDF_TARGET_ESP32S3
+diff --git a/main/boards/common/wifi_board.cc b/main/boards/common/wifi_board.cc
+index d7fa51d..890a99d 100644
+--- a/main/boards/common/wifi_board.cc
++++ b/main/boards/common/wifi_board.cc
+@@ -64,7 +64,8 @@ void WifiBoard::StartNetwork() {
+     uint8_t mac[6];
+     if (esp_read_mac(mac, ESP_MAC_WIFI_STA) == ESP_OK) {
+         char hostname[32];
+-        snprintf(hostname, sizeof(hostname), "%s-%02X%02X", config.ssid_prefix.c_str(), mac[4], mac[5]);
++        std::string hostname_prefix = GetStationHostnamePrefix();
++        snprintf(hostname, sizeof(hostname), "%s-%02X%02X", hostname_prefix.c_str(), mac[4], mac[5]);
+         config.station_hostname = hostname;
+     }
+     wifi_manager.Initialize(config);
+diff --git a/main/boards/common/wifi_board.h b/main/boards/common/wifi_board.h
+index 7ee973c..be0b334 100644
+--- a/main/boards/common/wifi_board.h
++++ b/main/boards/common/wifi_board.h
+@@ -12,6 +12,9 @@ protected:
+     bool in_config_mode_ = false;
+     NetworkEventCallback network_event_callback_ = nullptr;
+ 
++    // 设备在路由器/局域网中显示的主机名前缀, 板型可重写
++    virtual std::string GetStationHostnamePrefix() { return "Xiaozhi"; }
++
+     virtual std::string GetBoardJson() override;
+ 
+     /**
